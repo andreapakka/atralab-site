@@ -8,13 +8,17 @@ const DEPARTURES = [
   {
     id: "montebello",
     route: "RN_MONRM",
-    stop: "ff900036",
+    // 04/12/2026 - Storico: codice ASTRAL precedente (dati fermate aggiornati il 30/11/2026).
+    // stop: "ff900036",
+    stop: "ff900038",
     containerId: "departures-montebello"
   },
   {
     id: "flaminio",
     route: "RN_RMMON",
-    stop: "ff900027",
+    // 04/12/2026 - Storico: codice ASTRAL precedente (dati fermate aggiornati il 30/11/2026).
+    // stop: "ff900027",
+    stop: "ff900029",
     containerId: "departures-flaminio"
   }
 ];

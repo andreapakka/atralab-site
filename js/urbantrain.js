@@ -11,13 +11,17 @@ const DIRECTIONS = [
   {
     id: "monrm",
     route: "RN_MONRM",
-    originStop: "ff900036",
+    // 04/12/2026 - Storico: codice ASTRAL precedente (dati fermate aggiornati il 30/11/2026).
+    // originStop: "ff900036",
+    originStop: "ff900038",
     containerId: "direction-monrm"
   },
   {
     id: "rmmon",
     route: "RN_RMMON",
-    originStop: "ff900027",
+    // 04/12/2026 - Storico: codice ASTRAL precedente (dati fermate aggiornati il 30/11/2026).
+    // originStop: "ff900027",
+    originStop: "ff900029",
     containerId: "direction-rmmon"
   }
 ];
