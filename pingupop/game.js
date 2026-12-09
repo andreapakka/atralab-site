@@ -30,7 +30,20 @@ if(kind==='gold')goldSeen=true;
 birds.push({kind,mirror:Math.random()<C.mirrorChance,slot,from:slot,moved:elapsed-C.moveMs,born:elapsed,initial:rand(C.minSize,C.initialMaxSize)});return true}
 function finish(why){reason=why;held=null;if(mode==='relax'&&why==='Filo spezzato!'){birds=[];combo=0;lastPop=-Infinity;nextSpawn=elapsed+400;return}state='ended';$('heading').textContent=why;$('message').textContent=messageFor(why==='Bomba!'?'bomb':why==='Vittoria!'?'victory':birds.length>=C.slots?'full':'broken')+' Punteggio: '+score;$('start').textContent='Gioca ancora';$('menu').hidden=false;$('pause').disabled=true;updateHud()}
 function updateHud(){$('score').textContent='Punti: '+score;const m=multiplier();$('combo').textContent=m>1?'Combo ×'+m:'';let sec=Math.max(0,Math.ceil(duration-elapsed/1000));$('timer').textContent=mode==='relax'?'∞':String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
-function start(){if(state==='paused'){state='playing';$('menu').hidden=true;$('pause').textContent='Pausa';return}mode=$('mode').value;preset=C.presets[$('difficulty').value];duration=+$('duration').value;birds=[];pops=[];elapsed=score=sag=velocity=0;combo=0;lastPop=-Infinity;goldSeen=false;cursor=Math.floor(C.slots/2);nextSpawn=0;nextMove=preset.moveInterval;held=null;reason='';state='playing';$('menu').hidden=true;canvas.focus({preventScroll:true});$('pause').disabled=false;$('pause').textContent='Pausa';updateHud()}
+// V1.3 — rilevamento a inizio partita; nessun cambio di difficoltà durante la partita.
+function mobilePreset(basePreset){
+  const isTouchDevice=navigator.maxTouchPoints>0&&matchMedia('(pointer: coarse)').matches&&matchMedia('(hover: none)').matches;
+  if(!isTouchDevice)return basePreset;
+  const factor=v=>Number.isFinite(v)&&v>0?v:1;
+  const m=C.mobile||{};
+  return {...basePreset,
+    spawnMin:basePreset.spawnMin/factor(m.spawnMultiplier),
+    spawnMax:basePreset.spawnMax/factor(m.spawnMultiplier),
+    growMs:basePreset.growMs/factor(m.growthMultiplier),
+    moveInterval:basePreset.moveInterval/factor(m.moveMultiplier)
+  };
+}
+function start(){if(state==='paused'){state='playing';$('menu').hidden=true;$('pause').textContent='Pausa';return}mode=$('mode').value;preset=mobilePreset(C.presets[$('difficulty').value]);duration=+$('duration').value;birds=[];pops=[];elapsed=score=sag=velocity=0;combo=0;lastPop=-Infinity;goldSeen=false;cursor=Math.floor(C.slots/2);nextSpawn=0;nextMove=preset.moveInterval;held=null;reason='';state='playing';$('menu').hidden=true;canvas.focus({preventScroll:true});$('pause').disabled=false;$('pause').textContent='Pausa';updateHud()}
 function pause(){if(state==='playing'){state='paused';held=null;$('heading').textContent='Pausa';$('message').textContent=messageFor('pause');$('start').textContent='Riprendi';$('menu').hidden=false;$('pause').textContent='Riprendi'}else if(state==='paused')start()}
 $('start').onclick=start;$('pause').onclick=pause;// Schermo intero nativo, con modalità espansa per i browser che non lo supportano.
 const app=$('app');

@@ -1,4 +1,4 @@
-// PinguPop — configurazione ATRALAB V1. Tempi in millisecondi.
+// PinguPop — configurazione ATRALAB V1.3. Tempi in millisecondi.
 window.PINGU_CONFIG = {
   slots: 20, // caselle invisibili
   durations: [30,60,90,120], defaultDuration: 60,
@@ -62,6 +62,13 @@ window.PINGU_CONFIG = {
       'Missione polare compiuta!',
       'Un applauso da tutte le zampette!'
     ]
+  },
+  // V1.3 — moltiplicatori per dispositivi prevalentemente touch.
+  // 1 = come PC; 2 = frequenza/velocità doppia (intervalli dimezzati).
+  mobile: {
+    spawnMultiplier: 2, // frequenza di comparsa
+    growthMultiplier: 2, // velocità di crescita
+    moveMultiplier: 2 // frequenza dei tentativi di spostamento
   },
   presets: {
     easy: {spawnMin:1200,spawnMax:1600,growMs:10000,moveInterval:3077,moveChance:0.35,maxWeight:25},
