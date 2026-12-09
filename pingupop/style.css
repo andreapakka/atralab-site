@@ -1,0 +1,38 @@
+/* PinguPop V1 · stili locali, allineati a WhereIsIt / ATRALAB. */
+.pp-main{min-width:0;width:100%;max-width:100%;color:var(--cream,#f4f1ea)}
+.pp-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:0 0 12px}
+.pp-head h1{font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.06;margin:2px 0 0;letter-spacing:-.055em}
+.pp-head p{font-size:.83rem;margin:0 0 3px;color:var(--muted)}
+.pp-kicker{font-size:.67rem;letter-spacing:.16em;font-weight:750;color:var(--accent)}
+.pp-main #app{display:flex;flex-direction:column;min-width:0;gap:8px;position:relative}
+.pp-main .pp-hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#1e2229;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:.86rem}
+.pp-main .pp-hud strong{margin-right:auto;font-size:1rem}
+.pp-main #timer{font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums;color:#f1cf92}
+.pp-main #combo{font-weight:bold;color:#f1cf92;white-space:nowrap}
+.pp-main #combo:empty{display:none}
+.pp-main button,.pp-main select{font:inherit;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:#282c34;color:#fff;padding:7px 12px;touch-action:manipulation}
+.pp-main button{cursor:pointer;font-weight:650}
+.pp-main button:disabled{opacity:.45;cursor:not-allowed}
+.pp-main button:focus-visible,.pp-main select:focus-visible{outline:3px solid #f7ca73;outline-offset:2px}
+.pp-main #field{position:relative;width:100%;height:clamp(270px,54vh,620px);min-height:0;border-radius:12px;overflow:hidden;background:#d9effa}
+.pp-main canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+.pp-main #menu,.pp-main #rotate{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#e5f5ffcf;color:#18354a;text-align:center;padding:12px;gap:12px;overflow:auto}
+.pp-main #menu[hidden],.pp-main #rotate[hidden]{display:none}
+.pp-main #heading,.pp-main #message{margin:0}
+.pp-main #heading{font-size:clamp(26px,5vw,48px);line-height:1.1}
+.pp-main #message{font-size:.94rem;line-height:1.35}
+.pp-main .settings{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pp-main .settings label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:650}
+.pp-main .settings .sound{justify-content:center;flex-direction:row;align-items:center}
+.pp-main #start{background:var(--accent,#e76f51);color:#1b1920;font-weight:750;padding:9px 28px;border:0}
+.pp-main .pp-help,.pp-main .pp-credit{font-size:.75rem;color:var(--muted);margin:0;line-height:1.4}
+.pp-main .pp-credit{margin-top:12px;font-size:.68rem}
+.pp-main .pp-credit a{text-decoration:underline}
+.pp-main #rotate{display:none;z-index:3;font-weight:700}
+@media(orientation:portrait){.pp-main #rotate{display:flex}}
+.pp-main #app:fullscreen,.pp-main #app.pp-expanded{width:100%;height:100dvh;background:var(--bg,#0e0e0e);padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));gap:5px}
+.pp-main #app.pp-expanded{position:fixed;inset:0;z-index:10000}
+body.pp-lock{overflow:hidden}
+.pp-main #app:fullscreen #field,.pp-main #app.pp-expanded #field{flex:1 1 auto;height:auto;min-height:0}
+@media(max-width:720px){.pp-head{align-items:start}.pp-head p{max-width:145px;text-align:right;font-size:.73rem}}
+@media(max-height:450px){.pp-main .pp-hud{gap:7px;padding:5px 8px}.pp-main .pp-hud button{padding:5px 8px}.pp-main #menu{gap:6px;padding:6px}.pp-main #heading{font-size:25px}.pp-main #message{font-size:.8rem}.pp-main .settings{gap:6px}.pp-main .settings select{padding:4px 8px}.pp-main #start{padding:6px 22px}.pp-main #app:fullscreen .pp-help,.pp-main #app.pp-expanded .pp-help{display:none}}
