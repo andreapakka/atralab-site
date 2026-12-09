@@ -34,6 +34,11 @@
 .pp-main #app:fullscreen,.pp-main #app.pp-expanded{width:100%;height:100dvh;background:var(--bg,#0e0e0e);padding:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));gap:5px}
 .pp-main #app.pp-expanded{position:fixed;inset:0;z-index:10000}
 body.pp-lock{overflow:hidden}
+/* Fullscreen simulato (Safari iOS): supera lo stacking context di ATRALAB.
+   La testata resta nel flusso per non alterare la posizione di scroll. */
+body.pp-lock > header[data-include="/components/header.html"]{visibility:hidden}
+body.pp-lock .pp-main{z-index:10001}
+body.pp-lock #app.pp-expanded{box-sizing:border-box;height:100vh;height:100dvh}
 .pp-main #app:fullscreen #field,.pp-main #app.pp-expanded #field{flex:1 1 auto;height:auto;min-height:0}
 @media(max-width:720px){.pp-main{padding-inline:12px}.pp-head p{font-size:.78rem}}
 /* In orizzontale su schermi bassi manteniamo la scena compatta; fullscreen usa lo spazio residuo. */
