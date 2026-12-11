@@ -5,62 +5,53 @@
   const access = $("atac-access"), panel = $("atac-admin"), start = $("atac-start");
   const fileInput = $("atac-file"), work = $("atac-work"), progress = $("atac-progress");
   const status = $("atac-status"), details = $("atac-details"), last = $("atac-last");
-  const projectRef = new URL(C.supabaseUrl).hostname.split(".")[0];
   const fmt = n => n.toLocaleString("it-IT");
-  let publicKey = "", busy = false;
+  let busy = false;
 
-  function isPublicKey(key) {
-    if (typeof key !== "string") return false;
-    if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return true;
-    try {
-      const payload = JSON.parse(atob(key.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-      return payload.role === "anon" && payload.ref === projectRef;
-    } catch { return false; }
+  function session() {
+    const s = window.getAtralabSupabaseSession?.();
+    if (!s?.access_token) throw new Error("Sessione OTP non disponibile. Accedi nuovamente ad ATRALAB.");
+    return s;
   }
-  async function resolvePublicKey() {
-    if (C.supabasePublicKey) {
-      if (!isPublicKey(C.supabasePublicKey)) throw new Error("Chiave pubblica Supabase non valida in config.js.");
-      return C.supabasePublicKey;
+  async function renewToken(previousToken) {
+    const s = session();
+    // Il controllo accessi condiviso potrebbe avere già rinnovato la sessione.
+    if (s.access_token !== previousToken) return s.access_token;
+    if (!s.refresh_token || typeof window.refreshAtralabSupabaseSession !== "function" ||
+        !await window.refreshAtralabSupabaseSession(s.refresh_token)) {
+      throw new Error("Sessione OTP scaduta. Accedi nuovamente ad ATRALAB.");
     }
-    for (const path of C.publicKeySources) {
+    return session().access_token;
+  }
+  async function request(path, { method = "GET", body, prefer } = {}) {
+    let accessToken = session().access_token;
+    const payload = body === undefined ? undefined : JSON.stringify(body);
+    // Un solo nuovo tentativo dopo un rifiuto HTTP 401; mai dopo timeout o errori di rete.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const headers = { apikey: C.supabasePublicKey, Authorization: `Bearer ${accessToken}` };
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      if (prefer) headers.Prefer = prefer;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), C.requestTimeoutMs);
+      let unauthorized = false;
       try {
-        const response = await fetch(path, { cache: "no-store" });
-        if (!response.ok) continue;
-        const source = await response.text();
-        const keys = source.match(/sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g) || [];
-        const key = keys.find(isPublicKey);
-        if (key) return key;
-      } catch { /* Prova il successivo script condiviso. */ }
+        const response = await fetch(`${C.supabaseUrl}/rest/v1/${path}`, {
+          method, headers, body: payload, cache: "no-store", signal: controller.signal
+        });
+        const raw = await response.text();
+        let data = null;
+        if (raw) { try { data = JSON.parse(raw); } catch { data = raw; } }
+        if (response.status === 401 && attempt === 0) unauthorized = true;
+        else {
+          if (!response.ok) throw new Error(`HTTP ${response.status}: ${data?.message || data?.error || raw || response.statusText}`);
+          return { data, range: response.headers.get("content-range") };
+        }
+      } finally { clearTimeout(timeout); }
+      if (unauthorized) accessToken = await renewToken(accessToken);
     }
-    throw new Error("Chiave pubblica Supabase non trovata. Verificare config.js.");
   }
-  async function token() {
-    if (typeof window.getAtralabSupabaseSession !== "function") throw new Error("Funzione di sessione ATRALAB non disponibile.");
-    const result = await window.getAtralabSupabaseSession();
-    const session = result?.data?.session ?? result?.session ?? result;
-    if (!session?.access_token) throw new Error("Sessione OTP non disponibile. Accedi nuovamente ad ATRALAB.");
-    return session.access_token;
-  }
-  async function request(path, { method = "GET", body, prefer, accessToken } = {}) {
-    const headers = { apikey: publicKey, Authorization: `Bearer ${accessToken || await token()}` };
-    if (body !== undefined) headers["Content-Type"] = "application/json";
-    if (prefer) headers.Prefer = prefer;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), C.requestTimeoutMs);
-    try {
-      const response = await fetch(`${C.supabaseUrl}/rest/v1/${path}`, {
-        method, headers, body: body === undefined ? undefined : JSON.stringify(body),
-        cache: "no-store", signal: controller.signal
-      });
-      const raw = await response.text();
-      let data = null;
-      if (raw) { try { data = JSON.parse(raw); } catch { data = raw; } }
-      if (!response.ok) throw new Error(`HTTP ${response.status}: ${data?.message || data?.error || raw || response.statusText}`);
-      return { data, range: response.headers.get("content-range") };
-    } finally { clearTimeout(timeout); }
-  }
-  async function isAdmin(accessToken) {
-    return (await request("rpc/atac_is_admin", { method: "POST", body: {}, accessToken })).data === true;
+  async function isAdmin() {
+    return (await request("rpc/atac_is_admin", { method: "POST", body: {} })).data === true;
   }
   async function refreshLast() {
     const { data } = await request("atac_config?key=eq.last_import&select=value");
@@ -237,9 +228,7 @@
   fileInput.addEventListener("change", () => { const file = fileInput.files[0]; if (file) void importFile(file); });
   async function init() {
     try {
-      const accessToken = await token();
-      publicKey = await resolvePublicKey();
-      if (!await isAdmin(accessToken)) { access.hidden = true; return; }
+      if (!await isAdmin()) { access.hidden = true; return; }
       panel.hidden = false; access.hidden = true;
       await refreshLast();
       start.disabled = false;
