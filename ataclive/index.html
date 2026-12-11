@@ -7,10 +7,12 @@
   <title>ATAC Live | ATRALAB</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/internal.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="/ataclive/style.css">
   <script defer src="/js/include.js"></script>
   <script defer src="/js/vendor/jszip.min.js"></script>
   <script defer src="/ataclive/config.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
   <script defer src="/ataclive/ataclive.js"></script>
 </head>
 <body>
@@ -21,6 +23,23 @@
       <h1>ATAC Live</h1>
       <p>Monitoraggio in tempo reale di autobus e tram di Roma.</p>
       <p id="atac-access" role="status">Verifica accesso in corso…</p>
+      <section class="atac-monitor" aria-label="Mappa e linee">
+        <form id="atac-place-form" class="atac-place-form">
+          <input id="atac-place" type="search" placeholder="Cerca indirizzo o luogo" aria-label="Indirizzo o luogo" required>
+          <button type="submit" id="atac-search" aria-label="Cerca indirizzo">Cerca</button>
+          <button type="button" id="atac-locate" aria-label="Usa la tua posizione" title="Usa la tua posizione">◎</button>
+        </form>
+        <div id="atac-places" class="atac-choices" hidden></div>
+        <p id="atac-map-status" class="atac-small" role="status" hidden></p>
+        <div id="atac-map" aria-label="Mappa di Roma"></div>
+        <p id="atac-reference" class="atac-small">Tocca la mappa per impostare il riferimento.</p>
+        <h2>Linee da monitorare</h2>
+        <label for="atac-line" class="atac-small">Cerca numero linea</label>
+        <input id="atac-line" type="search" placeholder="Es. 495" autocomplete="off" disabled>
+        <div id="atac-line-results" class="atac-choices" hidden></div>
+        <div id="atac-selected" class="atac-selected" aria-label="Linee selezionate"></div>
+        <p id="atac-line-status" class="atac-small" role="status">Caricamento linee…</p>
+      </section>
       <section id="atac-admin" class="atac-panel" hidden>
         <h2>Aggiornamento dati GTFS</h2>
         <p>Scarica il <a href="https://romamobilita.it/sites/default/files/rome_static_gtfs.zip">GTFS statico di Roma Mobilità</a>, quindi seleziona il file ZIP dal PC.</p>

@@ -16,3 +16,22 @@
   .atac-main .atac-panel { padding: 12px; }
   .atac-main #atac-start { width: 100%; }
 }
+
+/* Mappa e ricerca, locali ad ATAC Live. */
+.atac-main .atac-monitor { min-width: 0; }
+.atac-main .atac-place-form { display: flex; gap: 6px; align-items: stretch; margin: 12px 0 8px; }
+.atac-main .atac-monitor input, .atac-main .atac-monitor button { font: inherit; box-sizing: border-box; min-height: 44px; border: 1px solid var(--line,#777); border-radius: 8px; background: var(--bg,#20252b); color: var(--cream,#f4f0e6); }
+.atac-main .atac-monitor input { padding: 8px 10px; min-width: 0; width: 100%; font-size: 16px; }
+.atac-main .atac-place-form input { flex: 1 1 0; }
+.atac-main .atac-monitor button { padding: 7px 12px; cursor: pointer; }
+.atac-main .atac-monitor button:disabled { opacity: .5; cursor: default; }
+.atac-main #atac-locate { font-size: 24px; min-width: 44px; padding: 0 8px; }
+.atac-main #atac-map { width: 100%; height: 60vh; height: 60svh; min-height: 240px; max-height: 720px; position: relative; z-index: 0; border-radius: 10px; background: #e5e5e0; }
+.atac-main .atac-small { font-size: .86rem; color: var(--muted,inherit); margin: 8px 0; overflow-wrap: anywhere; }
+.atac-main .atac-monitor h2 { margin: 16px 0 8px; font-size: 1.15rem; }
+.atac-main .atac-choices { display: grid; gap: 4px; max-height: 220px; overflow-y: auto; margin: 6px 0; }
+.atac-main .atac-choices button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+.atac-main .atac-selected { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.atac-main .atac-selected button { color: white; border: none; border-radius: 999px; font-weight: 600; }
+.atac-main .leaflet-popup-content { color: #222; overflow-wrap: anywhere; }
+.atac-main .leaflet-container a { color: #0078a8; }
