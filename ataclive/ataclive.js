@@ -23,7 +23,7 @@
     }
     return session().access_token;
   }
-  async function request(path, { method = "GET", body, prefer } = {}) {
+  async function request(path, { method = "GET", body, prefer, edge = false } = {}) {
     let accessToken = session().access_token;
     const payload = body === undefined ? undefined : JSON.stringify(body);
     // Un solo nuovo tentativo dopo un rifiuto HTTP 401; mai dopo timeout o errori di rete.
@@ -32,10 +32,10 @@
       if (body !== undefined) headers["Content-Type"] = "application/json";
       if (prefer) headers.Prefer = prefer;
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), C.requestTimeoutMs);
+      const timeout = setTimeout(() => controller.abort(), edge ? C.gpsTimeoutMs : C.requestTimeoutMs);
       let unauthorized = false;
       try {
-        const response = await fetch(`${C.supabaseUrl}/rest/v1/${path}`, {
+        const response = await fetch(`${C.supabaseUrl}/${edge ? "functions" : "rest"}/v1/${path}`, {
           method, headers, body: payload, cache: "no-store", signal: controller.signal
         });
         const raw = await response.text();
@@ -250,11 +250,11 @@
       access.dataset.state = "error";
     }
   }
-  // V2: mappa e dati statici. Nessun polling GPS in questa versione.
+  // V3: mappa, dati statici e GPS reale.
   const lineInput = $("atac-line"), lineResults = $("atac-line-results");
   const lineStatus = $("atac-line-status"), selectedBox = $("atac-selected");
   const mapStatus = $("atac-map-status"), placeResults = $("atac-places");
-  let map, referenceMarker, stopLayer, catalog = [], selected = new Map();
+  let map, referenceMarker, stopLayer, vehicleLayer, catalog = [], selected = new Map();
   let stopCache = new Map(), catalogGeneration = 0, renderGeneration = 0;
   let lastSearch = 0, locating = false, searching = false;
   const searchCache = new Map();
@@ -268,7 +268,7 @@
   function reference(lat, lon, name, center = true) {
     if (!map || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return;
     if (referenceMarker) referenceMarker.setLatLng([lat, lon]);
-    else referenceMarker = L.circleMarker([lat, lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#222", fillOpacity: 1, interactive: false }).addTo(map);
+    else referenceMarker = L.marker([lat, lon], { icon: L.divIcon({className:"atac-ref-icon", html:"<div class=\"atac-target\"></div>", iconSize:[40,40], iconAnchor:[20,20]}), interactive:false, pane:"atacReference", zIndexOffset:2000 }).addTo(map);
     $("atac-reference").textContent = `Riferimento: ${name}`;
     if (center) map.setView([lat, lon], Math.max(map.getZoom(), C.referenceZoom));
   }
@@ -276,7 +276,11 @@
     if (!window.L) { mapMessage("Mappa non disponibile. Ricarica la pagina.", true); return; }
     map = L.map("atac-map").setView(C.mapCenter, C.mapZoom);
     L.tileLayer(C.tileUrl, { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+    map.createPane("atacStops"); map.getPane("atacStops").style.zIndex = 610;
+    map.createPane("atacVehicles"); map.getPane("atacVehicles").style.zIndex = 620;
+    map.createPane("atacReference"); map.getPane("atacReference").style.zIndex = 630;
     stopLayer = L.layerGroup().addTo(map);
+    vehicleLayer = L.layerGroup().addTo(map);
     map.on("click", event => reference(event.latlng.lat, event.latlng.lng, "Punto selezionato", false));
     if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize({pan:false})).observe($("atac-map"));
   }
@@ -290,18 +294,28 @@
     try {
       let places = searchCache.get(query.toLowerCase());
       if (!places) {
-        await new Promise(resolve => setTimeout(resolve, Math.max(0, 1100 - (Date.now() - lastSearch))));
-        lastSearch = Date.now();
-        const params = new URLSearchParams({ format: "jsonv2", q: query, limit: "5", addressdetails: "1", dedupe: "1", "accept-language": "it", countrycodes: "it", viewbox: "12.2,42.1,12.85,41.65" });
-        const res = await fetch(`${C.nominatimUrl}?${params}`, { headers: { Accept: "application/json" }, referrerPolicy: "strict-origin-when-cross-origin" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        places = await res.json();
-        if (!Array.isArray(places)) throw new Error("Risposta non valida");
+        const find = async (q, box) => {
+          await new Promise(resolve => setTimeout(resolve, Math.max(0, 1100 - (Date.now() - lastSearch))));
+          lastSearch = Date.now();
+          const params = new URLSearchParams({format:"jsonv2", q, limit:"8", addressdetails:"1", dedupe:"1", "accept-language":"it", countrycodes:"it", viewbox:box, bounded:"1"});
+          const res = await fetch(`${C.nominatimUrl}?${params}`, {headers:{Accept:"application/json"}, referrerPolicy:"strict-origin-when-cross-origin"});
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!Array.isArray(data)) throw new Error("Risposta non valida");
+          return data;
+        };
+        const isRome = p => [p.address?.city,p.address?.town,p.address?.municipality].some(v => /^(roma|rome)$/i.test(v || ""));
+        // Una località esplicita dopo una virgola viene rispettata.
+        const explicit = query.includes(",") && !/[, ](?:roma|rome)\s*$/i.test(query);
+        const localQuery = /\b(?:roma|rome)\s*$/i.test(query) ? query : `${query}, Roma`;
+        places = explicit ? await find(query,C.nearbyViewbox) : (await find(localQuery,C.romeViewbox)).filter(isRome);
+        if (!places.length) places = await find(query,C.nearbyViewbox);
+        if (!explicit) places.sort((a,b) => Number(isRome(b))-Number(isRome(a)));
         searchCache.set(query.toLowerCase(), places);
       }
-      if (!places.length) { mapMessage("Nessun luogo trovato. Prova ad aggiungere Roma."); return; }
+      if (!places.length) { mapMessage("Nessun luogo trovato a Roma o nei dintorni. Prova un nome alternativo."); return; }
       const choose = place => { reference(Number(place.lat), Number(place.lon), place.display_name); placeResults.hidden = true; mapMessage(""); };
-      if (places.length === 1) choose(places[0]);
+      if (places.length === 1 && (places[0].address?.city === "Roma" || places[0].address?.municipality === "Roma")) choose(places[0]);
       else {
         for (const place of places) {
           const button = document.createElement("button"); button.type = "button"; button.textContent = place.display_name;
@@ -357,7 +371,7 @@
       if (!route) continue;
       const button = document.createElement("button"); button.type = "button"; button.style.backgroundColor = color;
       button.textContent = `${label(route)} ×`; button.setAttribute("aria-label", `Rimuovi linea ${label(route)}`);
-      button.addEventListener("click", () => { selected.delete(id); saveSelection(); renderChips(); renderResults(); void renderStops(); });
+      button.addEventListener("click", () => { selected.delete(id); saveSelection(); renderChips(); renderResults(); void renderStops(); selectionChanged(); });
       selectedBox.append(button);
     }
   }
@@ -372,7 +386,7 @@
       button.textContent = label(route) + (route.route_long_name && route.route_long_name !== "_ - _" ? ` – ${route.route_long_name}` : "");
       button.addEventListener("click", () => {
         if (!selected.has(route.route_id)) selected.set(route.route_id, pickColor());
-        saveSelection(); lineInput.value = ""; renderResults(); renderChips(); void renderStops();
+        saveSelection(); lineInput.value = ""; renderResults(); renderChips(); void renderStops(); selectionChanged();
       });
       lineResults.append(button);
     }
@@ -414,7 +428,9 @@
       }
     });
     for (const {stop,lines} of stops.values()) {
-      const marker = L.circleMarker([stop.stop_lat,stop.stop_lon], { radius: 4, color: lines.length > 1 ? "#333" : lines[0].color, weight: 1.5, fillColor: lines[0].color, fillOpacity: 0.9 });
+      const dot = document.createElement("span"); dot.className = "atac-stop-dot"; dot.style.backgroundColor = lines[0].color;
+      if (lines.length > 1) dot.style.background = `conic-gradient(${lines.map((l,i) => `${l.color} ${i*100/lines.length}% ${(i+1)*100/lines.length}%`).join(",")})`;
+      const marker = L.marker([stop.stop_lat,stop.stop_lon], {pane:"atacStops", bubblingMouseEvents:false, icon:L.divIcon({className:"atac-stop-icon", html:dot, iconSize:[30,30], iconAnchor:[15,15]})});
       const popup = document.createElement("div");
       const title = document.createElement("strong"); title.textContent = stop.stop_name; popup.append(title);
       const info = document.createElement("div"); info.textContent = `Linee: ${lines.map(l => l.name).join(", ")}`; popup.append(info);
@@ -430,12 +446,101 @@
       const routes = await readAll("atac_routes", { select: "route_id,route_short_name,route_long_name,route_type", order: "route_id.asc" });
       if (generation !== catalogGeneration) return;
       catalog = routes.sort((a,b) => label(a).localeCompare(label(b),"it",{numeric:true}));
-      stopCache = new Map();
+      stopCache = new Map(); headsignCache.clear();
       for (const id of selected.keys()) if (!catalog.some(r => r.route_id === id)) selected.delete(id);
       saveSelection(); renderChips(); lineInput.disabled = false; renderResults();
+      selectionChanged();
       await renderStops();
     } catch (error) { if (generation === catalogGeneration) lineStatus.textContent = `Caricamento linee non riuscito: ${error.message || error}. Ricarica la pagina.`; }
   }
+  // GPS: niente storico, niente interpolazione. Aggiornamento solo in primo piano.
+  const gpsStatus = $("atac-gps-status"), headsignCache = new Map(), vehicleMarkers = new Map();
+  let gpsGeneration = 0, gpsRunning = false, gpsPending = false, gpsTimer, lastFeed = null, gpsFailed = false;
+  const validNumber = v => typeof v === "number" && Number.isFinite(v);
+  const age = v => validNumber(v.timestamp) && v.timestamp > 0 ? Math.max(0,Math.floor(Date.now()/1000-v.timestamp)) : null;
+  const ageText = v => age(v) === null ? "Età non disponibile" : `${age(v)} s fa`;
+  const stale = v => gpsFailed || age(v) === null || age(v) > C.staleAfterSeconds;
+  function updateGpsStatus() {
+    if (!selected.size) { gpsStatus.textContent = "GPS: seleziona una linea."; return; }
+    if (lastFeed === null) { gpsStatus.textContent = gpsFailed ? "GPS non disponibile. Nuovo tentativo al prossimo aggiornamento." : "GPS: caricamento…"; return; }
+    const time = lastFeed > 0 ? new Date(lastFeed*1000).toLocaleTimeString("it-IT") : "non disponibile";
+    const old = lastFeed <= 0 || Date.now()/1000-lastFeed > C.staleAfterSeconds;
+    gpsStatus.textContent = `GPS: ${time} · ${vehicleMarkers.size} mezzi${gpsFailed ? " · Errore, ultimo dato valido" : old ? " · Feed non recente" : ""}`;
+  }
+  function vehiclePopup(v, route, destination) {
+    const el = document.createElement("div");
+    const title = document.createElement("strong"); title.textContent = `${route.route_type === 0 ? "Tram" : "Bus"} ${label(route)}`; el.append(title);
+    for (const text of [`Destinazione: ${destination || "non disponibile"}`,`Mezzo: ${v.id}`,`GPS: ${ageText(v)}${stale(v) ? " · dato non recente o non verificabile" : ""}`]) { const d = document.createElement("div"); d.textContent=text; el.append(d); }
+    return el;
+  }
+  function vehicleIcon(v, route, destination) {
+    const card = document.createElement("div"); card.className = "atac-vehicle-card"; card.style.backgroundColor = selected.get(v.routeId);
+    if (stale(v)) card.classList.add("atac-vehicle-old");
+    const symbol = document.createElement("span"); symbol.textContent = route.route_type === 0 ? "🚋" : "🚌"; symbol.style.fontSize="18px"; card.append(symbol);
+    const text = document.createElement("div"); text.className="atac-vehicle-text";
+    const number = document.createElement("strong"); number.textContent=label(route); text.append(number);
+    const dest = document.createElement("span"); dest.textContent=destination || "Dest. non disponibile"; text.append(dest); card.append(text);
+    if (validNumber(v.bearing) && v.bearing >= 0 && v.bearing < 360) { const arrow=document.createElement("span"); arrow.className="atac-vehicle-arrow"; arrow.textContent="↑"; arrow.style.transform=`rotate(${v.bearing}deg)`; card.append(arrow); }
+    return L.divIcon({className:"atac-vehicle-icon",html:card,iconSize:[142,50],iconAnchor:[71,50]});
+  }
+  function refreshVehicleAges() {
+    for (const {marker,v,route,destination} of vehicleMarkers.values()) {
+      marker.getElement()?.querySelector(".atac-vehicle-card")?.classList.toggle("atac-vehicle-old",stale(v));
+      if (marker.isPopupOpen()) marker.setPopupContent(vehiclePopup(v,route,destination));
+    }
+    updateGpsStatus();
+  }
+  async function loadHeadsigns(vehicles) {
+    const ids = [...new Set(vehicles.map(v=>v.tripId).filter(id=>typeof id === "string" && id && !headsignCache.has(id)))];
+    for (let i=0;i<ids.length;i+=40) {
+      const batch=ids.slice(i,i+40);
+      const filter="in.("+batch.map(id=>'"'+id.replace(/\\/g,"\\\\").replace(/"/g,'\\"')+'"').join(",")+")";
+      const rows=await readAll("atac_trips",{select:"trip_id,route_id,headsign",trip_id:filter,order:"trip_id.asc"});
+      for (const id of batch) headsignCache.set(id,null);
+      for (const row of rows) headsignCache.set(row.trip_id,row);
+    }
+  }
+  function clearVehicles() { vehicleLayer?.clearLayers(); vehicleMarkers.clear(); }
+  function selectionChanged() {
+    gpsGeneration++; lastFeed=null; gpsFailed=false;
+    for (const [id,item] of vehicleMarkers) if (!selected.has(item.v.routeId)) { vehicleLayer.removeLayer(item.marker); vehicleMarkers.delete(id); }
+    updateGpsStatus();
+    if (selected.size) void pollGps(); else clearVehicles();
+  }
+  async function pollGps() {
+    if (!vehicleLayer || !selected.size || document.hidden || busy) return;
+    if (gpsRunning) { gpsPending=true; return; }
+    gpsRunning=true; const generation=gpsGeneration;
+    try {
+      const {data} = await request(C.gpsFunction,{edge:true,method:"POST",body:{routeIds:[...selected.keys()]}});
+      if (generation!==gpsGeneration || document.hidden || busy) return;
+      if (!data?.ok || !Array.isArray(data.vehicles) || !validNumber(data.feedTimestamp)) throw new Error("Risposta GPS non valida");
+      if (lastFeed!==null && data.feedTimestamp===lastFeed && data.feedTimestamp>0) { gpsFailed=false; refreshVehicleAges(); return; }
+      const vehicles=data.vehicles.filter(v=>selected.has(v.routeId)&&typeof v.id==="string"&&validNumber(v.latitude)&&validNumber(v.longitude)&&Math.abs(v.latitude)<=90&&Math.abs(v.longitude)<=180);
+      try { await loadHeadsigns(vehicles); } catch(error) { console.warn("ATAC Live: destinazioni non disponibili",error); }
+      if (generation!==gpsGeneration || document.hidden || busy) return;
+      gpsFailed=false; lastFeed=data.feedTimestamp;
+      const seen=new Set();
+      for (const v of vehicles) {
+        const route=catalog.find(r=>r.route_id===v.routeId); if (!route) continue;
+        const trip=headsignCache.get(v.tripId), destination=trip?.route_id===v.routeId ? trip.headsign : null;
+        const id=v.id; seen.add(id); let item=vehicleMarkers.get(id);
+        if (!item) {
+          const marker=L.marker([v.latitude,v.longitude],{pane:"atacVehicles",bubblingMouseEvents:false,icon:vehicleIcon(v,route,destination)}).addTo(vehicleLayer);
+          item={marker,v,route,destination}; marker.bindPopup(()=>vehiclePopup(item.v,item.route,item.destination)); vehicleMarkers.set(id,item);
+        } else {
+          item.marker.setLatLng([v.latitude,v.longitude]); item.marker.setIcon(vehicleIcon(v,route,destination));
+          Object.assign(item,{v,route,destination}); if (item.marker.isPopupOpen()) item.marker.setPopupContent(vehiclePopup(v,route,destination));
+        }
+      }
+      for (const [id,item] of vehicleMarkers) if (!seen.has(id)) { vehicleLayer.removeLayer(item.marker); vehicleMarkers.delete(id); }
+      refreshVehicleAges();
+    } catch(error) { if (generation===gpsGeneration) { gpsFailed=true; refreshVehicleAges(); console.warn("ATAC Live GPS",error); } }
+    finally { gpsRunning=false; if (gpsPending) { gpsPending=false; void pollGps(); } }
+  }
+  function startGpsTimer() { clearInterval(gpsTimer); if (!document.hidden) gpsTimer=setInterval(()=>{refreshVehicleAges(); void pollGps();},C.gpsIntervalMs); }
+  document.addEventListener("visibilitychange",()=>{ if (document.hidden) { clearInterval(gpsTimer); gpsGeneration++; } else { startGpsTimer(); void pollGps(); } });
+  startGpsTimer();
   $("atac-place-form").addEventListener("submit", searchPlace);
   $("atac-locate").addEventListener("click", locate);
   lineInput.addEventListener("input", renderResults);

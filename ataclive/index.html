@@ -8,12 +8,12 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/internal.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="/ataclive/style.css">
+  <link rel="stylesheet" href="/ataclive/style.css?v=3">
   <script defer src="/js/include.js"></script>
   <script defer src="/js/vendor/jszip.min.js"></script>
-  <script defer src="/ataclive/config.js"></script>
+  <script defer src="/ataclive/config.js?v=3"></script>
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-  <script defer src="/ataclive/ataclive.js"></script>
+  <script defer src="/ataclive/ataclive.js?v=3"></script>
 </head>
 <body>
   <header data-include="/components/header.html"></header>
@@ -31,6 +31,7 @@
         </form>
         <div id="atac-places" class="atac-choices" hidden></div>
         <p id="atac-map-status" class="atac-small" role="status" hidden></p>
+        <p id="atac-gps-status" class="atac-small" role="status">GPS: seleziona una linea.</p>
         <div id="atac-map" aria-label="Mappa di Roma"></div>
         <p id="atac-reference" class="atac-small">Tocca la mappa per impostare il riferimento.</p>
         <h2>Linee da monitorare</h2>

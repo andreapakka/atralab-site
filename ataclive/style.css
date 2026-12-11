@@ -35,3 +35,17 @@
 .atac-main .atac-selected button { color: white; border: none; border-radius: 999px; font-weight: 600; }
 .atac-main .leaflet-popup-content { color: #222; overflow-wrap: anywhere; }
 .atac-main .leaflet-container a { color: #0078a8; }
+
+/* V3: icone locali, indipendenti dai colori delle fermate. */
+.atac-main .atac-stop-icon, .atac-main .atac-ref-icon, .atac-main .atac-vehicle-icon { background: transparent; border: 0; }
+.atac-main .atac-stop-icon { display: grid; place-items: center; }
+.atac-main .atac-stop-dot { width: 14px; height: 14px; box-sizing: border-box; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 2px #333; }
+.atac-main .atac-target { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #168aff30; }
+.atac-main .atac-target::after { content: ''; width: 24px; height: 24px; border: 3px solid white; box-sizing: border-box; background: radial-gradient(circle,white 0 3px,#168aff 4px); border-radius: 50%; box-shadow: 0 0 2px #333; }
+.atac-main .atac-vehicle-card { position: relative; display: flex; align-items: center; gap: 5px; width: 142px; height: 44px; padding: 3px 6px; box-sizing: border-box; border: 2px solid white; border-radius: 8px; color: white; box-shadow: 0 1px 5px #0008; font: 11px/1.2 system-ui,sans-serif; }
+.atac-main .atac-vehicle-card::after { content: ''; position: absolute; bottom: -7px; left: calc(50% - 5px); border: 5px solid transparent; border-top-color: white; border-bottom: 0; }
+.atac-main .atac-vehicle-text { min-width: 0; flex: 1; }
+.atac-main .atac-vehicle-text strong { display: block; font-size: 15px; }
+.atac-main .atac-vehicle-text span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.atac-main .atac-vehicle-arrow { font-size: 17px; line-height: 1; flex: none; }
+.atac-main .atac-vehicle-old { opacity: .65; border-style: dashed; }
