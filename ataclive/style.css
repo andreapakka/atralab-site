@@ -1,5 +1,5 @@
 /* Stili locali: non alterano la shell ATRALAB. */
-.atac-main { min-width: 0; box-sizing: border-box; padding-bottom: 24px; }
+.atac-main { min-width: 0; box-sizing: border-box; width: 100%; max-width: 100%; padding-inline-end: 24px; padding-bottom: 24px; color: var(--cream,#f4f1ea); }
 .atac-main [hidden] { display: none !important; }
 .atac-main .atac-panel { margin-top: 24px; border: 1px solid var(--line, #777); border-radius: 12px; padding: 18px; }
 .atac-main .atac-panel h2 { margin-top: 0; }
@@ -26,26 +26,69 @@
 .atac-main .atac-monitor button { padding: 7px 12px; cursor: pointer; }
 .atac-main .atac-monitor button:disabled { opacity: .5; cursor: default; }
 .atac-main #atac-locate { font-size: 24px; min-width: 44px; padding: 0 8px; }
-.atac-main #atac-map { width: 100%; height: 60vh; height: 60svh; min-height: 240px; max-height: 720px; position: relative; z-index: 0; border-radius: 10px; background: #e5e5e0; }
+.atac-map-view #atac-map { width: 100%; height: 60vh; height: 60svh; min-height: 240px; max-height: 720px; position: relative; z-index: 0; border-radius: 12px; background: #e5e5e0; }
 .atac-main .atac-small { font-size: .86rem; color: var(--muted,inherit); margin: 8px 0; overflow-wrap: anywhere; }
 .atac-main .atac-monitor h2 { margin: 16px 0 8px; font-size: 1.15rem; }
 .atac-main .atac-choices { display: grid; gap: 4px; max-height: 220px; overflow-y: auto; margin: 6px 0; }
 .atac-main .atac-choices button { width: 100%; text-align: left; overflow-wrap: anywhere; }
 .atac-main .atac-selected { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .atac-main .atac-selected button { color: white; border: none; border-radius: 999px; font-weight: 600; }
-.atac-main .leaflet-popup-content { color: #222; overflow-wrap: anywhere; }
-.atac-main .leaflet-container a { color: #0078a8; }
+.atac-map-view .leaflet-popup-content { color: #222; overflow-wrap: anywhere; }
+.atac-map-view .leaflet-container a { color: #0078a8; }
 
 /* V3: icone locali, indipendenti dai colori delle fermate. */
-.atac-main .atac-stop-icon, .atac-main .atac-ref-icon, .atac-main .atac-vehicle-icon { background: transparent; border: 0; }
-.atac-main .atac-stop-icon { display: grid; place-items: center; }
-.atac-main .atac-stop-dot { width: 14px; height: 14px; box-sizing: border-box; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 2px #333; }
-.atac-main .atac-target { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #168aff30; }
-.atac-main .atac-target::after { content: ''; width: 24px; height: 24px; border: 3px solid white; box-sizing: border-box; background: radial-gradient(circle,white 0 3px,#168aff 4px); border-radius: 50%; box-shadow: 0 0 2px #333; }
-.atac-main .atac-vehicle-card { position: relative; display: flex; align-items: center; gap: 5px; width: 142px; height: 44px; padding: 3px 6px; box-sizing: border-box; border: 2px solid white; border-radius: 8px; color: white; box-shadow: 0 1px 5px #0008; font: 11px/1.2 system-ui,sans-serif; }
-.atac-main .atac-vehicle-card::after { content: ''; position: absolute; bottom: -7px; left: calc(50% - 5px); border: 5px solid transparent; border-top-color: white; border-bottom: 0; }
-.atac-main .atac-vehicle-text { min-width: 0; flex: 1; }
-.atac-main .atac-vehicle-text strong { display: block; font-size: 15px; }
-.atac-main .atac-vehicle-text span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.atac-main .atac-vehicle-arrow { font-size: 17px; line-height: 1; flex: none; }
-.atac-main .atac-vehicle-old { opacity: .65; border-style: dashed; }
+.atac-map-view .atac-stop-icon, .atac-map-view .atac-ref-icon, .atac-map-view .atac-vehicle-icon { background: transparent; border: 0; }
+.atac-map-view .atac-stop-icon { display: grid; place-items: center; }
+.atac-map-view .atac-stop-dot { width: 14px; height: 14px; box-sizing: border-box; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 2px #333; }
+.atac-map-view .atac-target { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #168aff30; }
+.atac-map-view .atac-target::after { content: ''; width: 24px; height: 24px; border: 3px solid white; box-sizing: border-box; background: radial-gradient(circle,white 0 3px,#168aff 4px); border-radius: 50%; box-shadow: 0 0 2px #333; }
+.atac-map-view .atac-vehicle-card { position: relative; display: flex; align-items: center; gap: 5px; width: 142px; height: 44px; padding: 3px 6px; box-sizing: border-box; border: 2px solid white; border-radius: 8px; color: white; box-shadow: 0 1px 5px #0008; font: 11px/1.2 system-ui,sans-serif; }
+.atac-map-view .atac-vehicle-card::after { content: ''; position: absolute; bottom: -7px; left: calc(50% - 5px); border: 5px solid transparent; border-top-color: white; border-bottom: 0; }
+.atac-map-view .atac-vehicle-text { min-width: 0; flex: 1; }
+.atac-map-view .atac-vehicle-text strong { display: block; font-size: 15px; }
+.atac-map-view .atac-vehicle-text span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.atac-map-view .atac-vehicle-arrow { font-size: 17px; line-height: 1; flex: none; }
+.atac-map-view .atac-vehicle-old { opacity: .65; border-style: dashed; }
+
+/* V3.1: intestazione e margini coerenti con PinguPop. */
+.atac-head { display: block; margin: 0 0 12px; }
+.atac-head h1 { font-size: clamp(1.8rem,3vw,2.65rem); line-height: 1.06; margin: 2px 0 0; letter-spacing: -.055em; }
+.atac-head p { font-size: .83rem; margin: 6px 0 0; color: var(--muted); }
+.atac-kicker { font-size: .67rem; letter-spacing: .16em; font-weight: 750; color: var(--accent); }
+.atac-main .atac-place-form { margin: 8px 0 6px; }
+@media (max-width:720px) { .atac-head p { font-size: .78rem; } }
+
+/* Contenitore mappa trasferibile, senza dipendenze dallo stacking context del main. */
+.atac-map-view { min-width: 0; }
+.atac-map-frame { position: relative; min-width: 0; }
+.atac-map-view #atac-gps-status { font-size: .86rem; color: var(--muted); margin: 6px 0; overflow-wrap: anywhere; }
+.atac-map-view #atac-gps-status[data-state="error"] { color: #e87979; }
+.atac-map-view #atac-expand {
+  position: absolute; top: 10px; right: 10px; z-index: 1;
+  display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px;
+  padding: 0; border: 1px solid #999; border-radius: 8px;
+  background: #fff; color: #222; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 1px 5px #0004;
+}
+.atac-map-view #atac-expand:disabled { opacity: .5; cursor: default; }
+.atac-map-view #atac-expand:focus-visible { outline: 3px solid #168aff; outline-offset: 2px; }
+.atac-collapse-symbol, #atac-expand[aria-pressed="true"] .atac-expand-symbol { display: none; }
+#atac-expand[aria-pressed="true"] .atac-collapse-symbol { display: inline; }
+
+/* Il dialog modale nativo entra nel top layer del browser. Fallback: overlay nel body. */
+#atac-map-dialog:not([open]) { display: none; }
+#atac-map-dialog[open] {
+  position: fixed; inset: 0; z-index: 2147483647; margin: 0;
+  width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none;
+  box-sizing: border-box; border: 0; border-radius: 0; overflow: hidden;
+  padding: max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
+  background: var(--bg,#0e0e0e); color: var(--cream,#f4f1ea);
+  overscroll-behavior: contain;
+}
+#atac-map-dialog::backdrop { background: var(--bg,#0e0e0e); }
+#atac-map-dialog .atac-map-view { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 4px; }
+#atac-map-dialog .atac-map-frame { flex: 1 1 0; min-height: 0; }
+#atac-map-dialog #atac-map { height: 100%; min-height: 0; max-height: none; border-radius: 6px; }
+#atac-map-dialog #atac-gps-status { flex: 0 0 auto; margin: 2px 6px; }
+html.atac-map-lock { overflow: hidden; overscroll-behavior: none; }
+body.atac-map-lock { position: fixed; width: 100%; overflow: hidden; overscroll-behavior: none; }

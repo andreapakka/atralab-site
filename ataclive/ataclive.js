@@ -282,7 +282,82 @@
     stopLayer = L.layerGroup().addTo(map);
     vehicleLayer = L.layerGroup().addTo(map);
     map.on("click", event => reference(event.latlng.lat, event.latlng.lng, "Punto selezionato", false));
-    if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize({pan:false})).observe($("atac-map"));
+    if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize({pan:true, animate:false})).observe($("atac-map"));
+    initMapExpansion();
+  }
+  // V3.1: sposta la stessa mappa nel dialog, senza ricreare layer o polling.
+  function initMapExpansion() {
+    const home = $("atac-map-home"), view = $("atac-map-view");
+    const dialog = $("atac-map-dialog"), button = $("atac-expand");
+    let expanded = false, nativeModal = false, scrollX = 0, scrollY = 0;
+    let oldTop = "", oldLeft = "", oldHomeHeight = "", inertElements = [];
+    let resizeToken = 0;
+    function resizeMap(center, zoom) {
+      const token = ++resizeToken;
+      requestAnimationFrame(() => {
+        if (token !== resizeToken) return;
+        map.invalidateSize({pan:true, animate:false});
+        map.setView(center, zoom, {animate:false});
+      });
+    }
+    function setButton(open) {
+      const text = open ? "Riduci mappa" : "Espandi mappa";
+      button.setAttribute("aria-pressed", String(open));
+      button.setAttribute("aria-label", text);
+      button.title = text;
+    }
+    function enter() {
+      if (expanded) return;
+      const center = map.getCenter(), zoom = map.getZoom();
+      scrollX = window.scrollX; scrollY = window.scrollY;
+      oldTop = document.body.style.top; oldLeft = document.body.style.left;
+      oldHomeHeight = home.style.minHeight;
+      home.style.minHeight = `${home.getBoundingClientRect().height}px`;
+      document.body.style.top = `${-scrollY}px`;
+      document.body.style.left = `${-scrollX}px`;
+      document.documentElement.classList.add("atac-map-lock");
+      document.body.classList.add("atac-map-lock");
+      dialog.appendChild(view);
+      expanded = true; setButton(true);
+      try {
+        if (typeof dialog.showModal === "function") { dialog.showModal(); nativeModal = true; }
+        else throw new Error("Dialog modale non disponibile");
+      } catch (_) {
+        nativeModal = false;
+        dialog.setAttribute("open", "");
+        dialog.setAttribute("aria-modal", "true");
+        // Fallback: esclude i fratelli del dialog dalla navigazione da tastiera/tocco.
+        inertElements = [...document.body.children].filter(el => el !== dialog && !el.inert && !["SCRIPT","STYLE"].includes(el.tagName));
+        for (const el of inertElements) el.inert = true;
+      }
+      resizeMap(center, zoom);
+      button.focus({preventScroll:true});
+    }
+    function exit() {
+      if (!expanded) return;
+      const center = map.getCenter(), zoom = map.getZoom();
+      expanded = false; setButton(false);
+      if (nativeModal && dialog.open) dialog.close();
+      else dialog.removeAttribute("open");
+      dialog.removeAttribute("aria-modal"); nativeModal = false;
+      for (const el of inertElements) el.inert = false;
+      inertElements = [];
+      home.appendChild(view);
+      home.style.minHeight = oldHomeHeight;
+      document.body.style.top = oldTop; document.body.style.left = oldLeft;
+      document.documentElement.classList.remove("atac-map-lock");
+      document.body.classList.remove("atac-map-lock");
+      window.scrollTo(scrollX, scrollY);
+      resizeMap(center, zoom);
+      button.focus({preventScroll:true});
+    }
+    button.disabled = false;
+    button.addEventListener("click", () => expanded ? exit() : enter());
+    dialog.addEventListener("cancel", event => { event.preventDefault(); exit(); });
+    dialog.addEventListener("close", () => { if (!dialog.open) exit(); });
+    document.addEventListener("keydown", event => {
+      if (expanded && event.key === "Escape") { event.preventDefault(); exit(); }
+    });
   }
   async function searchPlace(event) {
     event.preventDefault();

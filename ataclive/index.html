@@ -8,20 +8,23 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/internal.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="/ataclive/style.css?v=3">
+  <link rel="stylesheet" href="/ataclive/style.css?v=3.1">
   <script defer src="/js/include.js"></script>
   <script defer src="/js/vendor/jszip.min.js"></script>
   <script defer src="/ataclive/config.js?v=3"></script>
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-  <script defer src="/ataclive/ataclive.js?v=3"></script>
+  <script defer src="/ataclive/ataclive.js?v=3.1"></script>
 </head>
 <body>
   <header data-include="/components/header.html"></header>
   <div class="internal-layout">
     <aside data-include="/components/sidebar.html"></aside>
     <main class="internal-main atac-main">
-      <h1>ATAC Live</h1>
-      <p>Monitoraggio in tempo reale di autobus e tram di Roma.</p>
+      <header class="atac-head">
+        <span class="atac-kicker">ATRALAB / MOBILITÀ</span>
+        <h1>ATAC Live</h1>
+        <p>Monitoraggio in tempo reale di autobus e tram di Roma.</p>
+      </header>
       <p id="atac-access" role="status">Verifica accesso in corso…</p>
       <section class="atac-monitor" aria-label="Mappa e linee">
         <form id="atac-place-form" class="atac-place-form">
@@ -31,8 +34,17 @@
         </form>
         <div id="atac-places" class="atac-choices" hidden></div>
         <p id="atac-map-status" class="atac-small" role="status" hidden></p>
-        <p id="atac-gps-status" class="atac-small" role="status">GPS: seleziona una linea.</p>
-        <div id="atac-map" aria-label="Mappa di Roma"></div>
+        <div id="atac-map-home">
+          <div id="atac-map-view" class="atac-map-view">
+            <p id="atac-gps-status" class="atac-small" role="status">GPS: seleziona una linea.</p>
+            <div class="atac-map-frame">
+              <div id="atac-map" aria-label="Mappa di Roma"></div>
+              <button id="atac-expand" type="button" aria-label="Espandi mappa" title="Espandi mappa" aria-pressed="false" disabled>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="atac-expand-symbol" d="M8 3H3v5 M16 3h5v5 M21 16v5h-5 M3 16v5h5"/><path class="atac-collapse-symbol" d="M3 8h5V3 M21 8h-5V3 M16 21v-5h5 M8 21v-5H3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
         <p id="atac-reference" class="atac-small">Tocca la mappa per impostare il riferimento.</p>
         <h2>Linee da monitorare</h2>
         <label for="atac-line" class="atac-small">Cerca numero linea</label>
@@ -57,5 +69,6 @@
     </main>
   </div>
   <footer data-include="/components/footer.html"></footer>
+  <dialog id="atac-map-dialog" aria-label="Mappa a schermo intero"></dialog>
 </body>
 </html>
