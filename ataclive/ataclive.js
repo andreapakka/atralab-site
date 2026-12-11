@@ -122,12 +122,23 @@
     show("Apertura archivio ZIP…", 1); await paint();
     const zip = await window.JSZip.loadAsync(file);
     const routes = [], stops = [], trips = [], routeStops = [];
+    const routesById = new Map();
     const routeIds = new Set(), stopIds = new Set(), tripMap = new Map(), associations = new Set();
     show("Estrazione linee…", 3); await paint();
     await readTable(zip, "routes.txt", ["route_id", "route_short_name", "route_long_name", "route_type"], (r, c) => {
       const route_id = requiredText(r[c.route_id], "route_id");
-      unique(routeIds, route_id, "route_id");
-      routes.push({ route_id, route_short_name: r[c.route_short_name], route_long_name: r[c.route_long_name], route_type: number(r[c.route_type], "route_type", 0, 2147483647, true) });
+      const route = { route_id, route_short_name: r[c.route_short_name], route_long_name: r[c.route_long_name], route_type: number(r[c.route_type], "route_type", 0, 2147483647, true) };
+      const previous = routesById.get(route_id);
+      if (previous) {
+        // Mantiene la prima occorrenza solo se numero e tipo coincidono.
+        if (previous.route_short_name !== route.route_short_name || previous.route_type !== route.route_type) {
+          throw new Error(`route_id duplicato incompatibile: ${route_id}`);
+        }
+        return;
+      }
+      routesById.set(route_id, route);
+      routeIds.add(route_id);
+      routes.push(route);
     });
     show("Estrazione fermate…", 5); await paint();
     await readTable(zip, "stops.txt", ["stop_id", "stop_name", "stop_lat", "stop_lon"], (r, c) => {
