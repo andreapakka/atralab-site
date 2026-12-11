@@ -1,0 +1,18 @@
+/* Stili locali: non alterano la shell ATRALAB. */
+.atac-main { min-width: 0; box-sizing: border-box; padding-bottom: 24px; }
+.atac-main [hidden] { display: none !important; }
+.atac-main .atac-panel { margin-top: 24px; border: 1px solid var(--line, #777); border-radius: 12px; padding: 18px; }
+.atac-main .atac-panel h2 { margin-top: 0; }
+.atac-main .atac-panel p { overflow-wrap: anywhere; }
+.atac-main .atac-note { color: var(--muted, inherit); font-size: .92rem; }
+.atac-main #atac-start { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 16px; max-width: 100%; border: 1px solid var(--accent, #bba06c); border-radius: 8px; background: var(--accent, #bba06c); color: var(--bg, #171717); cursor: pointer; white-space: normal; }
+.atac-main #atac-start:disabled { opacity: .5; cursor: default; }
+.atac-main #atac-work { margin-top: 18px; }
+.atac-main progress { display: block; width: 100%; height: 16px; accent-color: var(--accent, #bba06c); }
+.atac-main #atac-details { font: inherit; font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.atac-main [data-state="error"] { color: #e87979; }
+@media (max-width: 720px) {
+  .atac-main { padding-left: 12px; padding-right: 12px; }
+  .atac-main .atac-panel { padding: 12px; }
+  .atac-main #atac-start { width: 100%; }
+}

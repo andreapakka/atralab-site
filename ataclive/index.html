@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ATAC Live | ATRALAB</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/internal.css">
+  <link rel="stylesheet" href="/ataclive/style.css">
+  <script defer src="/js/include.js"></script>
+  <script defer src="/js/vendor/jszip.min.js"></script>
+  <script defer src="/ataclive/config.js"></script>
+  <script defer src="/ataclive/ataclive.js"></script>
+</head>
+<body>
+  <div data-include="/components/header.html"></div>
+  <div class="internal-layout">
+    <aside data-include="/components/sidebar.html"></aside>
+    <main class="internal-main atac-main">
+      <h1>ATAC Live</h1>
+      <p>Monitoraggio in tempo reale di autobus e tram di Roma.</p>
+      <p id="atac-access" role="status">Verifica accesso in corso…</p>
+      <section id="atac-admin" class="atac-panel" hidden>
+        <h2>Aggiornamento dati GTFS</h2>
+        <p>Scarica il <a href="https://romamobilita.it/sites/default/files/rome_static_gtfs.zip">GTFS statico di Roma Mobilità</a>, quindi seleziona il file ZIP dal PC.</p>
+        <p>Ultima importazione riuscita: <strong id="atac-last">—</strong></p>
+        <p class="atac-note">L'aggiornamento sostituisce i dati esistenti. Se si interrompe durante la scrittura, sarà necessario ripetere l'importazione.</p>
+        <button id="atac-start" type="button" disabled>Aggiorna fermate e linee</button>
+        <input id="atac-file" type="file" accept=".zip,application/zip" hidden>
+        <div id="atac-work" hidden>
+          <progress id="atac-progress" max="100" value="0" aria-label="Avanzamento importazione"></progress>
+          <p id="atac-status" role="status" aria-live="polite"></p>
+          <pre id="atac-details" hidden></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div data-include="/components/footer.html"></div>
+</body>
+</html>
